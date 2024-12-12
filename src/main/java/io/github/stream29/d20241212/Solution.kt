@@ -1,40 +1,5 @@
 package io.github.stream29.d20241212
 
-import kotlinx.serialization.json.Json
-
-class Solution {
-    fun rotate(matrix: Array<IntArray>): Unit {
-        val n = matrix.size
-        fun rotateRound(x: Int, y: Int) {
-            var x = x
-            var y = y
-            var temp = 0
-            repeat(5) {
-                println("x=$x, y=$y")
-                println(matrix.joinToString("\n") { it.joinToString() })
-                val newX = n - 1 - y
-                val newY = x
-
-                val t = matrix[y][x]
-                matrix[y][x] = temp
-                temp = t
-
-                x = newX
-                y = newY
-            }
-        }
-        for (y in 0..<n/2)
-            for(x in y..<n-y-1)
-                rotateRound(x, y)
-    }
-}
-
-fun main() {
-    val matrix = Json.decodeFromString<Array<IntArray>>("[[1,2,3],[4,5,6],[7,8,9]]")
-    Solution().rotate(matrix)
-    println(matrix.joinToString("\n") { it.joinToString() })
-}
-
 /*
 48. 旋转图像
 中等
@@ -74,3 +39,58 @@ n == matrix.length == matrix[i].length
 1 <= n <= 20
 -1000 <= matrix[i][j] <= 1000
  */
+fun rotate(matrix: Array<IntArray>): Unit {
+    val n = matrix.size
+    fun rotateRound(x: Int, y: Int) {
+        var x = x
+        var y = y
+        var temp = 0
+        repeat(5) {
+            println("x=$x, y=$y")
+            println(matrix.joinToString("\n") { it.joinToString() })
+            val newX = n - 1 - y
+            val newY = x
+
+            val t = matrix[y][x]
+            matrix[y][x] = temp
+            temp = t
+
+            x = newX
+            y = newY
+        }
+    }
+    for (y in 0..<n / 2)
+        for (x in y..<n - y - 1)
+            rotateRound(x, y)
+}
+
+/*
+
+中等
+给定一个 m x n 的矩阵，如果一个元素为 0 ，则将其所在行和列的所有元素都设为 0 。请使用 原地 算法。
+
+//记录下所有为0的行和列
+
+示例 1：
+
+
+输入：matrix = [[1,1,1],[1,0,1],[1,1,1]]
+输出：[[1,0,1],[0,0,0],[1,0,1]]
+示例 2：
+
+
+输入：matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]
+输出：[[0,0,0,0],[0,4,5,0],[0,3,1,0]]
+ */
+fun setZeroes(matrix: Array<IntArray>): Unit {
+    val zeroX = mutableSetOf<Int>()
+    val zeroY = mutableSetOf<Int>()
+    for (y in matrix.indices)
+        for (x in matrix[y].indices)
+            if (matrix[y][x] == 0) {
+                zeroX.add(x)
+                zeroY.add(y)
+            }
+    zeroX.forEach { x -> matrix.forEach { it[x] = 0 } }
+    zeroY.forEach { y -> matrix[y].fill(0) }
+}
