@@ -47,3 +47,43 @@ fun wordPattern(pattern: String, s: String): Boolean {
     }
     return true
 }
+
+/*
+242. 有效的字母异位词
+简单
+相关标签
+相关企业
+给定两个字符串 s 和 t ，编写一个函数来判断 t 是否是 s 的
+字母异位词
+。
+
+
+
+示例 1:
+
+输入: s = "anagram", t = "nagaram"
+输出: true
+示例 2:
+
+输入: s = "rat", t = "car"
+输出: false
+
+
+提示:
+
+1 <= s.length, t.length <= 5 * 104
+s 和 t 仅包含小写字母
+
+
+进阶: 如果输入字符串包含 unicode 字符怎么办？你能否调整你的解法来应对这种情况？
+ */
+fun isAnagram(s: String, t: String): Boolean {
+    fun String.toMap(): Map<Char, Int> {
+        val map = mutableMapOf<Char, Int>()
+        for (c in this) {
+            map.compute(c) { _, v -> (v ?: 0) + 1 }
+        }
+        return map
+    }
+    return s.toMap() == t.toMap()
+}
