@@ -48,10 +48,8 @@ class MinStack() {
     private val minStack = ArrayDeque<Int>()
 
     fun push(`val`: Int) {
-        if(stack.isEmpty())
-            minStack.add(`val`)
-        else
-            minStack.add(kotlin.math.min(minStack.last(), `val`))
+        if (stack.isEmpty()) minStack.add(`val`)
+        else minStack.add(kotlin.math.min(minStack.last(), `val`))
         stack.add(`val`)
     }
 
@@ -139,31 +137,111 @@ tokens[i] 是一个算符（"+"、"-"、"*" 或 "/"），或是在范围 [-200, 
 fun evalRPN(tokens: Array<String>): Int {
     val stack = java.util.Stack<Int>()
     tokens.forEach {
-        when(it) {
+        when (it) {
             "+" -> {
                 val a = stack.pop()
                 val b = stack.pop()
                 stack.push(b + a)
             }
+
             "-" -> {
                 val a = stack.pop()
                 val b = stack.pop()
                 stack.push(b - a)
             }
+
             "*" -> {
                 val a = stack.pop()
                 val b = stack.pop()
                 stack.push(b * a)
             }
+
             "/" -> {
                 val a = stack.pop()
                 val b = stack.pop()
                 stack.push(b / a)
             }
+
             else -> {
                 stack.push(it.toInt())
             }
         }
     }
     return stack.pop()
+}
+
+/*
+224. 基本计算器
+困难
+相关标签
+相关企业
+给你一个字符串表达式 s ，请你实现一个基本计算器来计算并返回它的值。
+
+注意:不允许使用任何将字符串作为数学表达式计算的内置函数，比如 eval() 。
+
+
+
+示例 1：
+
+输入：s = "1 + 1"
+输出：2
+示例 2：
+
+输入：s = " 2-1 + 2 "
+输出：3
+示例 3：
+
+输入：s = "(1+(4+5+2)-3)+(6+8)"
+输出：23
+
+
+提示：
+
+1 <= s.length <= 3 * 105
+s 由数字、'+'、'-'、'('、')'、和 ' ' 组成
+s 表示一个有效的表达式
+'+' 不能用作一元运算(例如， "+1" 和 "+(2 + 3)" 无效)
+'-' 可以用作一元运算(即 "-1" 和 "-(2 + 3)" 是有效的)
+输入中不存在两个连续的操作符
+每个数字和运行的计算将适合于一个有符号的 32位 整数
+ */
+
+fun calculate(s: String): Int {
+    val values = java.util.Stack<Int>()
+    val operators = java.util.Stack<Int>()
+
+    fun calculateSingle() = values.push(operators.pop() * values.pop() + values.pop())
+    fun leftBracket() {
+        values.push(0)
+        values.push(0)
+        operators.push(1)
+    }
+
+    leftBracket()
+    s.asSequence().forEach { c ->
+        when (c) {
+            ' ' -> {}
+            '+' -> {
+                calculateSingle()
+                operators.push(1)
+                values.push(0)
+            }
+
+            '-' -> {
+                calculateSingle()
+                operators.push(-1)
+                values.push(0)
+            }
+
+            '(' -> leftBracket()
+            ')' -> {
+                calculateSingle()
+                values.push(values.pop().also { values.pop() })
+            }
+
+            else -> values.push(values.pop() * 10 + (c - '0'))
+        }
+    }
+    calculateSingle()
+    return values.pop()
 }
