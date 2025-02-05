@@ -47,7 +47,23 @@ pos 为 -1 或者链表中的一个 有效索引 。
  */
 
 class ListNode(var `val`: Int) {
+    companion object
     var next: ListNode? = null
+    override fun toString(): String {
+        return "$`val` -> ${next?.toString()}"
+    }
+}
+
+fun ListNode.Companion.of(vararg values: Int): ListNode? {
+    if (values.isEmpty()) return null
+    val iterator = values.iterator()
+    val head = ListNode(iterator.next())
+    var current = head
+    iterator.forEach { value ->
+        current.next = ListNode(value)
+        current = current.next!!
+    }
+    return head
 }
 
 fun hasCycle(head: ListNode?): Boolean {
@@ -108,6 +124,7 @@ fun addTwoNumbersCarrying(l1: ListNode?, l2: ListNode?, carry: Int): ListNode? {
     node.next = addTwoNumbersCarrying(l1?.next, l2?.next, sum / 10)
     return node
 }
+
 fun addTwoNumbers(l1: ListNode?, l2: ListNode?): ListNode? {
     return addTwoNumbersCarrying(l1, l2, 0)
 }
