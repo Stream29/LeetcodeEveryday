@@ -70,3 +70,75 @@ fun numIslands(grid: Array<CharArray>): Int {
     }
     return islandCount
 }
+
+/*
+130. 被围绕的区域
+已解答
+中等
+相关标签
+premium lock icon
+相关企业
+给你一个 m x n 的矩阵 board ，由若干字符 'X' 和 'O' 组成，捕获 所有 被围绕的区域：
+
+连接：一个单元格与水平或垂直方向上相邻的单元格连接。
+区域：连接所有 'O' 的单元格来形成一个区域。
+围绕：如果您可以用 'X' 单元格 连接这个区域，并且区域中没有任何单元格位于 board 边缘，则该区域被 'X' 单元格围绕。
+通过 原地 将输入矩阵中的所有 'O' 替换为 'X' 来 捕获被围绕的区域。你不需要返回任何值。
+
+
+
+示例 1：
+
+输入：board = [["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]
+
+输出：[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]
+
+解释：
+
+
+在上图中，底部的区域没有被捕获，因为它在 board 的边缘并且不能被围绕。
+
+示例 2：
+
+输入：board = [["X"]]
+
+输出：[["X"]]
+
+
+
+提示：
+
+m == board.length
+n == board[i].length
+1 <= m, n <= 200
+board[i][j] 为 'X' 或 'O'
+ */
+fun solve(board: Array<CharArray>): Unit {
+    val xEnd = board[0].size
+    val yEnd = board.size
+    fun processAll(action: (Char) -> Char) {
+        board.forEach { line ->
+            for (i in line.indices) {
+                line[i] = action(line[i])
+            }
+        }
+    }
+    processAll { if (it == 'O') '!' else it }
+    fun uncolor(x: Int, y: Int) {
+        if (x < 0 || x >= xEnd || y < 0 || y >= yEnd || board[y][x] != '!') return
+        board[y][x] = 'O'
+        uncolor(x - 1, y)
+        uncolor(x + 1, y)
+        uncolor(x, y - 1)
+        uncolor(x, y + 1)
+    }
+    for (x in 0..<xEnd) {
+        uncolor(x, 0)
+        uncolor(x, yEnd - 1)
+    }
+    for (y in 0..<yEnd) {
+        uncolor(0, y)
+        uncolor(xEnd - 1, y)
+    }
+    processAll { if (it == '!') 'X' else it }
+}
