@@ -221,6 +221,7 @@ candidates 的所有元素 互不相同
  */
 fun combinationSum(candidates: IntArray, target: Int): List<List<Int>> {
     data class Node<T>(val value: T, val prev: Node<T>?)
+
     fun <T> Node<T>.toList(): List<T> {
         val result = mutableListOf<T>()
         var node: Node<T> = this
@@ -239,4 +240,69 @@ fun combinationSum(candidates: IntArray, target: Int): List<List<Int>> {
         }
     }
     return state[target].map { it.toList() }
+}
+
+/*
+52. N 皇后 II
+已解答
+困难
+相关标签
+premium lock icon
+相关企业
+n 皇后问题 研究的是如何将 n 个皇后放置在 n × n 的棋盘上，并且使皇后彼此之间不能相互攻击。
+
+给你一个整数 n ，返回 n 皇后问题 不同的解决方案的数量。
+
+
+
+示例 1：
+
+
+输入：n = 4
+输出：2
+解释：如上图所示，4 皇后问题存在两个不同的解法。
+示例 2：
+
+输入：n = 1
+输出：1
+
+
+提示：
+
+1 <= n <= 9
+ */
+/**
+ * for a 32-bit int, we use {9-left}{9-middle}{9-right}{1-padding}{4-n} to record its state
+ */
+@JvmInline
+value class State(val value: Int) {
+    companion object {
+        const val STEP_MASK = 0x0000000F
+        const val LEFT_MASK = 0xFF800000.toInt()
+        const val RIGHT_MASK = 0x00003FE0
+    }
+
+    val step: Int get() = value and STEP_MASK
+    val next: State
+        get() {
+            var result = value
+            result = result and LEFT_MASK.inv() or ((result and LEFT_MASK) shl 1)
+            result = result and RIGHT_MASK.inv() or ((result and RIGHT_MASK) ushr 1)
+            return State(result + 1)
+        }
+
+    operator fun get(i: Int) = (value ushr (13 - i)) or (value ushr (22 - i)) or (value ushr (31 - i)) and 0x00000001
+    fun set(i: Int): State = State(value or (0x80402000.toInt() ushr i))
+}
+
+fun totalNQueens(n: Int): Int {
+    fun totalQueensImpl(state: State, n: Int): Int {
+        if (state.step + 1 >= n)
+            return (0..<n).count { state[it] == 0 }
+        return (0..<n).sumOf { i ->
+            if (state[i] == 0) totalQueensImpl(state.set(i).next, n)
+            else 0
+        }
+    }
+    return totalQueensImpl(State(0), n)
 }
