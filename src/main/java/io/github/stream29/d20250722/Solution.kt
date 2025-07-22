@@ -2,6 +2,7 @@ package io.github.stream29.d20250722
 
 import io.github.stream29.d20250115.ListNode
 import io.github.stream29.d20250510.TreeNode
+import java.util.PriorityQueue
 
 /*
 108. 将有序数组转换为二叉搜索树
@@ -217,4 +218,66 @@ fun construct(grid: Array<IntArray>): Node {
         }
     }
     return impl(GridSlice(grid, 0, 0, grid.size))
+}
+
+/*
+23. 合并 K 个升序链表
+已解答
+困难
+相关标签
+premium lock icon
+相关企业
+给你一个链表数组，每个链表都已经按升序排列。
+
+请你将所有链表合并到一个升序链表中，返回合并后的链表。
+
+
+
+示例 1：
+
+输入：lists = [[1,4,5],[1,3,4],[2,6]]
+输出：[1,1,2,3,4,4,5,6]
+解释：链表数组如下：
+[
+  1->4->5,
+  1->3->4,
+  2->6
+]
+将它们合并到一个有序链表中得到。
+1->1->2->3->4->4->5->6
+示例 2：
+
+输入：lists = []
+输出：[]
+示例 3：
+
+输入：lists = [[]]
+输出：[]
+
+
+提示：
+
+k == lists.length
+0 <= k <= 10^4
+0 <= lists[i].length <= 500
+-10^4 <= lists[i][j] <= 10^4
+lists[i] 按 升序 排列
+lists[i].length 的总和不超过 10^4
+面试中遇到过这道题?
+1/5
+ */
+fun mergeKLists(lists: Array<ListNode?>): ListNode? {
+    val fronts = PriorityQueue<ListNode>(Comparator.comparingInt { it.`val` }).apply { addAll(lists.filterNotNull()) }
+    val holder = ListNode(114514)
+    var back = holder
+    while (fronts.isNotEmpty()) {
+        val front = fronts.poll()
+        back.next = front
+        back = front
+        if (front.next != null) {
+            fronts.add(front.next)
+            front.next = null
+        }
+    }
+    return holder.next
 }
