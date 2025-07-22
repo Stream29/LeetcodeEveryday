@@ -2,7 +2,7 @@ package io.github.stream29.d20250722
 
 import io.github.stream29.d20250115.ListNode
 import io.github.stream29.d20250510.TreeNode
-import java.util.PriorityQueue
+import java.util.*
 
 /*
 108. 将有序数组转换为二叉搜索树
@@ -194,6 +194,7 @@ fun construct(grid: Array<IntArray>): Node {
         operator fun get(y: Int, x: Int): Boolean = data[y + deltaY][x + deltaX] != 0
         fun delta(y: Int, x: Int, size: Int): GridSlice = GridSlice(data, y + deltaY, x + deltaX, size)
     }
+
     fun impl(slice: GridSlice): Node {
         if (slice.size == 1) return Node(slice[0, 0], true)
         val topLeft = impl(slice.delta(0, 0, slice.size / 2))
@@ -207,7 +208,8 @@ fun construct(grid: Array<IntArray>): Node {
             && topLeft.isLeaf
             && topRight.isLeaf
             && bottomLeft.isLeaf
-            && bottomRight.isLeaf) {
+            && bottomRight.isLeaf
+        ) {
             return Node(topLeft.`val`, true)
         }
         return Node(false, false).also {
@@ -280,4 +282,82 @@ fun mergeKLists(lists: Array<ListNode?>): ListNode? {
         }
     }
     return holder.next
+}
+
+/*
+53. 最大子数组和
+已解答
+中等
+相关标签
+premium lock icon
+相关企业
+给你一个整数数组 nums ，请你找出一个具有最大和的连续子数组（子数组最少包含一个元素），返回其最大和。
+
+子数组是数组中的一个连续部分。
+
+
+
+示例 1：
+
+输入：nums = [-2,1,-3,4,-1,2,1,-5,4]
+输出：6
+解释：连续子数组 [4,-1,2,1] 的和最大，为 6 。
+示例 2：
+
+输入：nums = [1]
+输出：1
+示例 3：
+
+输入：nums = [5,4,-1,7,8]
+输出：23
+
+
+提示：
+
+1 <= nums.length <= 105
+-104 <= nums[i] <= 104
+
+
+进阶：如果你已经实现复杂度为 O(n) 的解法，尝试使用更为精妙的 分治法 求解。
+ */
+fun maxSubArray0(nums: IntArray): Int {
+    val dp = IntArray(nums.size)
+    var currentMax = nums[0]
+    var max = nums[0]
+    for (i in 1..<nums.size) {
+        currentMax = maxOf(currentMax + nums[i], nums[i])
+        max = maxOf(max, currentMax)
+    }
+    return max
+}
+
+fun maxSubArray1(nums: IntArray): Int {
+    data class Node(
+        val begin: Int,
+        val end: Int,
+        val sum: Int,
+        val lMaxSum: Int,
+        val rMaxSum: Int,
+        val maxSum: Int,
+        val left: Node?,
+        val right: Node?
+    )
+    fun buildTree(begin: Int, end: Int): Node {
+        if (begin + 1 == end)
+            return Node(begin, end, nums[begin], nums[begin], nums[begin], nums[begin], null, null)
+        val mid = (begin + end) / 2
+        val left = buildTree(begin, mid)
+        val right = buildTree(mid, end)
+        return Node(
+            begin,
+            end,
+            left.sum + right.sum,
+            maxOf(left.lMaxSum, left.sum + right.lMaxSum),
+            maxOf(right.rMaxSum, left.rMaxSum + right.sum),
+            maxOf(left.maxSum, right.maxSum, left.rMaxSum + right.lMaxSum),
+            left,
+            right
+        )
+    }
+    return buildTree(0, nums.size).maxSum
 }
