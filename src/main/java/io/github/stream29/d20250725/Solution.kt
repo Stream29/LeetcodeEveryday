@@ -211,3 +211,80 @@ fun findMin(nums: IntArray): Int {
     }
     return impl(nums, 0, nums.size)
 }
+
+/*
+4. 寻找两个正序数组的中位数
+已解答
+困难
+相关标签
+premium lock icon
+相关企业
+给定两个大小分别为 m 和 n 的正序（从小到大）数组 nums1 和 nums2。请你找出并返回这两个正序数组的 中位数 。
+
+算法的时间复杂度应该为 O(log (m+n)) 。
+
+
+
+示例 1：
+
+输入：nums1 = [1,3], nums2 = [2]
+输出：2.00000
+解释：合并数组 = [1,2,3] ，中位数 2
+示例 2：
+
+输入：nums1 = [1,2], nums2 = [3,4]
+输出：2.50000
+解释：合并数组 = [1,2,3,4] ，中位数 (2 + 3) / 2 = 2.5
+
+
+
+
+提示：
+
+nums1.length == m
+nums2.length == n
+0 <= m <= 1000
+0 <= n <= 1000
+1 <= m + n <= 2000
+-106 <= nums1[i], nums2[i] <= 106
+ */
+fun findMedianSortedArrays(nums1: IntArray, nums2: IntArray): Double {
+    fun IntArray.median(): Double {
+        if (isEmpty()) return 0.0
+        if (size % 2 == 0) return (this[size / 2] + this[size / 2 - 1]) / 2.0
+        return this[size / 2].toDouble()
+    }
+    if (nums1.isEmpty()) return nums2.median()
+    if (nums2.isEmpty()) return nums1.median()
+    if (nums1.last() <= nums2.first()) return (nums1 + nums2).median()
+    if (nums2.last() <= nums1.first()) return (nums2 + nums1).median()
+    if (nums1.first() > nums2.first()) return findMedianSortedArrays(nums2, nums1)
+    val totalSize = nums1.size + nums2.size
+    val leftSize = totalSize / 2
+    var nums1LeftEndBegin = maxOf(0, leftSize - nums2.size)
+    var nums1LeftEndEnd = minOf(nums1.size + 1, leftSize + 1)
+    while (nums1LeftEndBegin + 1 < nums1LeftEndEnd) {
+        val nums1LeftEnd = (nums1LeftEndBegin + nums1LeftEndEnd) / 2
+        val nums2LeftEnd = leftSize - nums1LeftEnd
+        val nums1LeftBack = nums1[nums1LeftEnd - 1]
+        val predicate = when {
+            nums2LeftEnd == 0 -> nums1LeftBack <= nums2[0]
+            else -> nums1LeftBack <= nums2[nums2LeftEnd]
+        }
+        if (predicate) nums1LeftEndBegin = nums1LeftEnd
+        else nums1LeftEndEnd = nums1LeftEnd
+    }
+    val nums1LeftEnd = nums1LeftEndBegin
+    val nums2LeftEnd = leftSize - nums1LeftEndBegin
+    if (totalSize % 2 == 1)
+        return minOf(
+            nums1.getOrNull(nums1LeftEnd) ?: nums2[nums2LeftEnd + 1],
+            nums2.getOrNull(nums2LeftEnd) ?: nums1[nums1LeftEnd + 1]
+        ).toDouble()
+    return intArrayOf(
+        nums1.getOrNull(nums1LeftEnd - 1) ?: nums2[nums2LeftEnd - 2],
+        nums2.getOrNull(nums2LeftEnd - 1) ?: nums1[nums1LeftEnd - 2],
+        nums1.getOrNull(nums1LeftEnd) ?: nums2[nums2LeftEnd + 1],
+        nums2.getOrNull(nums2LeftEnd) ?: nums1[nums1LeftEnd + 1]
+    ).apply { sort() }.median()
+}
