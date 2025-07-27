@@ -766,11 +766,67 @@ n 是一个整数
 -104 <= xn <= 104
  */
 fun myPow(x: Double, n: Int): Double {
-    fun impl(x: Double, n: Long): Double =when {
+    fun impl(x: Double, n: Long): Double = when {
         n < 0 -> impl(1 / x, -n)
         n == 0L -> 1.0
         n % 2 == 1L -> x * impl(x * x, n / 2L)
         else -> impl(x * x, n / 2L)
     }
     return impl(x, n.toLong())
+}
+
+/*
+149. 直线上最多的点数
+已解答
+困难
+相关标签
+premium lock icon
+相关企业
+给你一个数组 points ，其中 points[i] = [xi, yi] 表示 X-Y 平面上的一个点。求最多有多少个点在同一条直线上。
+
+
+
+示例 1：
+
+
+输入：points = [[1,1],[2,2],[3,3]]
+输出：3
+示例 2：
+
+
+输入：points = [[1,1],[3,2],[5,3],[4,1],[2,3],[1,4]]
+输出：4
+
+
+提示：
+
+1 <= points.length <= 300
+points[i].length == 2
+-104 <= xi, yi <= 104
+points 中的所有点 互不相同
+ */
+fun maxPoints(points: Array<IntArray>): Int {
+    fun isOnSameLine(a: Pair<Int, Int>, b: Pair<Int, Int>, c: Pair<Int, Int>): Boolean {
+        val (x1, y1) = a
+        val (x2, y2) = b
+        val (x3, y3) = c
+        return (x1 - x2) * (y1 - y3) == (x1 - x3) * (y1 - y2)
+    }
+    var maxMatch = 0
+    for (index1 in 0..<points.size) {
+        val (x1, y1) = points[index1]
+        for (index2 in index1 + 1..<points.size) {
+            val (x2, y2) = points[index2]
+            var matchCount = 0
+            for (index3 in index2 + 1..<points.size) {
+                val (x3, y3) = points[index3]
+                if (isOnSameLine(x1 to y1, x2 to y2, x3 to y3))
+                    matchCount++
+            }
+            if (matchCount != 0)
+                maxMatch = maxOf(maxMatch, matchCount + 2)
+        }
+    }
+    if (maxMatch == 0) return points.size.coerceAtMost(2)
+    return maxMatch
 }
