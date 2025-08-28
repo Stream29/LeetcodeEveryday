@@ -483,3 +483,64 @@ fun isInterleave(s1: String, s2: String, s3: String): Boolean {
     }
     return dp[s1.length][s2.length]
 }
+
+/*
+72. 编辑距离
+已解答
+中等
+相关标签
+premium lock icon
+相关企业
+给你两个单词 word1 和 word2， 请返回将 word1 转换成 word2 所使用的最少操作数  。
+
+你可以对一个单词进行如下三种操作：
+
+插入一个字符
+删除一个字符
+替换一个字符
+
+
+示例 1：
+
+输入：word1 = "horse", word2 = "ros"
+输出：3
+解释：
+horse -> rorse (将 'h' 替换为 'r')
+rorse -> rose (删除 'r')
+rose -> ros (删除 'e')
+示例 2：
+
+输入：word1 = "intention", word2 = "execution"
+输出：5
+解释：
+intention -> inention (删除 't')
+inention -> enention (将 'i' 替换为 'e')
+enention -> exention (将 'n' 替换为 'x')
+exention -> exection (将 'n' 替换为 'c')
+exection -> execution (插入 'u')
+
+
+提示：
+
+0 <= word1.length, word2.length <= 500
+word1 和 word2 由小写英文字母组成
+ */
+fun minDistance(word1: String, word2: String): Int {
+    val resultMap = mutableMapOf<Pair<Int, Int>, Int>()
+    fun impl(length1: Int, length2: Int): Int = resultMap.getOrPut(length1 to length2) {
+        if (length1 == 0) return@getOrPut length2
+        if (length2 == 0) return@getOrPut length1
+        var result = Int.MAX_VALUE
+        if (length2 > 0)
+            result = minOf(result, impl(length1, length2 - 1) + 1)
+        if (length1 > 0)
+            result = minOf(result, impl(length1 - 1, length2) + 1)
+        if (length1 > 0 && length2 > 0)
+            result = minOf(result, impl(length1 - 1, length2 - 1) + 1)
+        if (length1 <= word1.length && length2 <= word2.length && word1[length1 - 1] == word2[length2 - 1])
+            result = minOf(result, impl(length1 - 1, length2 - 1))
+        check(result != Int.MAX_VALUE)
+        result
+    }
+    return impl(word1.length, word2.length)
+}
